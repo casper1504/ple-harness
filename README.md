@@ -17,6 +17,10 @@ SEND_REASONING_EFFORT=0
 LOCAL_BUDGET_SEC=1800
 ```
 
+**Important:** only keys go in `local.env`. The three settings above are also
+declared in `submission.yaml` under `env:` — that is the only place the kit
+forwards values into the serve container. Keep both in sync while iterating.
+
 `eval/run.py` forces a **6-hour maximum** per task (no flag to change it), but
 our harness may finish earlier. `LOCAL_BUDGET_SEC` caps each task at 30 min
 locally: 29 tasks × 30 min ≈ 14.5 h, leaving room inside the 30 h quota. Use

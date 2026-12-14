@@ -6,8 +6,12 @@
 #   2. Uncomment the Stage 2 budget below: ~60 min/task matches the runtime
 #      of the best systems (they average ~63 min/task, not the 6 h maximum).
 #      Cost counts for the Pareto frontier, so do not leave it at 6 h.
-# env:
-#   LOCAL_BUDGET_SEC: "3600"
+# env values are forwarded into the serve container. local.env is NOT.
+# For Stage 2, set SEND_REASONING_EFFORT to "1" and budget to "3600".
+env:
+  SEND_REASONING_EFFORT: "0"
+  LOCAL_BUDGET_SEC: "1800"
+  MAX_OUTPUT_TOKENS: "8192"
 name: ple-plan-verify
 model_api: gemini/gemini-3.5-flash-lite
 install: >-

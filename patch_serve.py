@@ -16,7 +16,7 @@ addition = '''CACHE_MARK = "claude" in MODEL.lower()
 # Gemini's AI Studio OpenAI-compatible endpoint rejects `reasoning_effort`;
 # sponsored google-cloud/* models accept it. Override with the env var.
 SEND_EFFORT = os.environ.get(
-    "SEND_REASONING_EFFORT", "0" if MODEL.startswith("gemini/") else "1"
+    "SEND_REASONING_EFFORT", "0" if "gemini" in MODEL.lower() else "1"
 ) == "1"'''
 if anchor not in src:
     raise SystemExit("patch failed: CACHE_MARK anchor not found")
