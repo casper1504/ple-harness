@@ -9,7 +9,7 @@
 # env:
 #   LOCAL_BUDGET_SEC: "3600"
 name: ple-plan-verify
-model_api: gemini/gemini-2.5-pro
+model_api: gemini/gemini-3.8-flash
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
