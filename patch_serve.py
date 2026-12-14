@@ -58,5 +58,22 @@ if __name__ == "__main__":
         raise SystemExit("patch failed: __main__ anchor not found")
     src = src.replace(main_anchor, budget, 1)
 
+# A daily-quota 429 cannot be fixed by backoff (the reset is ~10 h away).
+# Stop immediately with a clear log instead of burning the task budget.
+quota_anchor = '''  if status == 400 and CONTEXT_FULL.search(str(exc)):
+    return await shorten(session, messages)
+  wait = next(waits, None)'''
+quota_new = '''  if status == 400 and CONTEXT_FULL.search(str(exc)):
+    return await shorten(session, messages)
+  if status == 429 and re.search(r"per day|free tier|quota", str(exc), re.I):
+    await session.log(
+        "daily model quota exhausted; stopping (resets at midnight Pacific)"
+    )
+    return False
+  wait = next(waits, None)'''
+if quota_anchor not in src:
+    raise SystemExit("patch failed: recover() anchor not found")
+src = src.replace(quota_anchor, quota_new, 1)
+
 path.write_text(src)
 print(f"patched {path}")

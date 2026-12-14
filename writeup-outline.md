@@ -10,7 +10,7 @@ Media Gallery: 1 cover image + 3 figures.
    → task container tools (bash, read_file, write_file, MCP). Show the verification
    loop and the time-budget gates.
 2. **Score-vs-cost plot** — x = cost per task (or model tokens), y = dev score.
-   Plot our runs (30 min/task local, Gemini 2.5 Pro) and published baselines
+   Plot our runs (30 min/task local, Gemini 3.5 Flash-Lite) and published baselines
    (Opus 5.5 ~50.6% at ~$17/task, ~63 min/task). Discuss the Pareto frontier.
 3. **Dev-set failure breakdown** — 29 dev tasks, grouped by failure mode
    (hard-constraint violation, wrong path/format, context overflow, time cap,
@@ -29,7 +29,7 @@ Media Gallery: 1 cover image + 3 figures.
 - Compare the trajectory against a licensed engineer's workflow.
 
 ### 3. Cross-model generalization (15 pts)
-- Local dev used `gemini/gemini-2.5-pro` (Google AI Pro key); submission uses
+- Local dev used `gemini/gemini-3.5-flash-lite` (Google AI Pro key); submission uses
   a sponsored `google-cloud/*` model. Explain what we expect to transfer and
   why the harness is model-agnostic (OpenAI Chat Completions + tool calls only).
 - Note Google's finding: model choice dominates score, harness choice mainly

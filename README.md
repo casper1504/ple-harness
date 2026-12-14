@@ -6,7 +6,7 @@ worker → verifier, with a fresh verifier conversation and up to 2 fix rounds.
 
 ## Local development (Google AI Pro / Gemini)
 
-`submission.yaml` currently declares `gemini/gemini-2.5-pro`, which is a
+`submission.yaml` currently declares `gemini/gemini-3.5-flash-lite`, which is a
 **local-only** model. Get a key at https://aistudio.google.com/apikey and put
 it in a file *outside* this repo (e.g. `C:\Users\USER\opencode\local.env`):
 
@@ -21,6 +21,20 @@ LOCAL_BUDGET_SEC=1800
 our harness may finish earlier. `LOCAL_BUDGET_SEC` caps each task at 30 min
 locally: 29 tasks × 30 min ≈ 14.5 h, leaving room inside the 30 h quota. Use
 `1200` (20 min) for a safer margin at the cost of some score.
+
+## Gemini free-tier quota (important)
+
+The AI Pro subscription does **not** raise API-key limits — it only applies
+inside the AI Studio website. The key is on the free tier:
+
+- `gemini-3.8-flash`: **20 requests/day** (far too few)
+- `gemini-3.5-flash-lite`: **~500 requests/day**, ~15 requests/minute
+
+Daily quotas reset at **midnight Pacific time (~8–9 AM Nigeria)**. Each task
+uses roughly 20–40 model calls, so run the 29 dev tasks in **batches of ~12 per
+day** with `--tasks` (a subset run only updates those task folders). The harness
+now stops immediately on a daily-quota 429 instead of waiting ~10 hours.
+`MAX_OUTPUT_TOKENS=8192` keeps calls small.
 
 Before running the dev set, accept the dataset terms at
 https://huggingface.co/datasets/google/physical-engineerings-last-exam .
@@ -76,7 +90,7 @@ uv run python -m kit check /workspaces/ple-harness --env-file /workspaces/local.
 
 1. Change `model_api` in `submission.yaml` to a `google-cloud/<id>` model.
    Google supplies the key and pays for calls in Stage 2.
-2. Document in the Kaggle writeup that local dev used `gemini/gemini-2.5-pro`
+2. Document in the Kaggle writeup that local dev used `gemini/gemini-3.5-flash-lite`
    (the competition page explicitly allows generating `artifacts/` with your
    own model/API key during local dev).
 3. The manifest may warn that the harness digest changed when `model_api`
