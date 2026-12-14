@@ -51,9 +51,9 @@ WRAP_UP = {
     "role": "user",
     "content": "Time is up for this step. Stop and reply with your answer.",
 }
-RESULT_CHARS = 20_000  # a longer tool result loses its middle
+RESULT_CHARS = 4_000  # a longer tool result loses its middle
 # Seconds between retries once the SDK's own quick retries are exhausted.
-RETRY_WAITS = (5, 15, 30, 60, 120)
+RETRY_WAITS = (5, 15, 30, 60, 120, 180, 240)
 # How endpoints word a 400 saying the conversation no longer fits the context
 # window: Claude, OpenAI and vLLM, Gemini, xAI.
 CONTEXT_FULL = re.compile(
@@ -75,7 +75,7 @@ CACHE_MARK = "claude" in MODEL.lower()
 # Gemini's AI Studio OpenAI-compatible endpoint rejects `reasoning_effort`;
 # sponsored google-cloud/* models accept it. Override with the env var.
 SEND_EFFORT = os.environ.get(
-    "SEND_REASONING_EFFORT", "0" if MODEL.startswith("gemini/") else "1"
+    "SEND_REASONING_EFFORT", "0" if "gemini" in MODEL.lower() else "1"
 ) == "1"
 # the planner wraps up once it has used this share of the task's time
 PLAN_SHARE = 0.1
@@ -270,7 +270,20 @@ async def recover(session, messages, exc, waits, until):
   status = getattr(exc, "status_code", None)  # None: no HTTP answer
   if status == 400 and CONTEXT_FULL.search(str(exc)):
     return await shorten(session, messages)
+  # Only a DAILY quota cannot be fixed by waiting. A per-minute TPM 429 is
+  # retryable, so do not match the generic words "quota" or "free tier".
+  if status == 429 and re.search(
+      r"requests per day|per day limit|GenerateRequestsPerDay", str(exc), re.I
+  ):
+    await session.log(
+        "daily model quota exhausted; stopping (resets at midnight Pacific)"
+    )
+    return False
   wait = next(waits, None)
+  # Honour the server's own retryDelay for per-minute token limits.
+  retry = re.search(r"retry in ([0-9.]+)", str(exc), re.I)
+  if retry:
+    wait = max(wait, min(float(retry.group(1)) + 1, 300))
   if wait is None or not (
       status is None or status in (408, 409, 429) or status >= 500
   ):
