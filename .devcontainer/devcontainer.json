@@ -1,0 +1,9 @@
+{
+  "name": "PLE Harness Dev",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "set -e; curl -LsSf https://astral.sh/uv/install.sh | sh; export PATH=\"$HOME/.local/bin:$PATH\"; uv tool install 'harbor==0.20.0' --with websockets; cd /workspaces && git clone --depth 1 https://github.com/google-research/ple.git || true",
+  "remoteUser": "vscode"
+}

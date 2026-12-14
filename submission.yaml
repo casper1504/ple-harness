@@ -1,0 +1,16 @@
+# Local-dev entry. Before submitting:
+#   1. Change model_api to a Google-sponsored model (docs/models.md).
+#      Model choice is the biggest score lever: Google measured up to a
+#      50-point spread across models, vs ~3 points across harnesses.
+#      Strongest reported: google-cloud/claude-opus-5-5 (50.6% on PLE).
+#   2. Uncomment the Stage 2 budget below: ~60 min/task matches the runtime
+#      of the best systems (they average ~63 min/task, not the 6 h maximum).
+#      Cost counts for the Pareto frontier, so do not leave it at 6 h.
+# env:
+#   LOCAL_BUDGET_SEC: "3600"
+name: ple-plan-verify
+model_api: gemini/gemini-2.5-pro
+install: >-
+  uv venv --python 3.12 /opt/harness/venv
+  && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+serve: /opt/harness/venv/bin/python {src}/serve.py
