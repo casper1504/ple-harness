@@ -1,4 +1,4 @@
-"""Make the official plan-verify sample usable with a local Gemini key.
+"""Make the official minimal sample usable with a local Gemini key.
 
 The sample always sends `reasoning_effort`, which Google AI Studio's
 OpenAI-compatible Gemini endpoint rejects. This makes the field optional.
